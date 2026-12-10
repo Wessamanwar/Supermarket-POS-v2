@@ -374,7 +374,7 @@ def update_cart_quantity(product_id):
     flash(f"Updated {item['name']} quantity to {new_qty}.", "success")
     return redirect(url_for("pos"))
 
-
+#
 @app.route("/pos/cart/remove/<product_id>", methods=["POST"])
 @login_required
 def remove_from_cart(product_id):
