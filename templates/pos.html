@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Checkout - Supermarket POS</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --warning-bg: #fef9c3;
+      --warning-text: #854d0e;
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .navbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-links a {
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .nav-links a.logout {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 26px auto;
+      padding: 0 20px;
+    }
+
+    .page-header {
+      margin-bottom: 18px;
+    }
+
+    .page-header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .alerts {
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .alert-success { background: var(--success-bg); color: var(--success-text); }
+    .alert-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .alert-warning { background: var(--warning-bg); color: var(--warning-text); }
+    .alert-info { background: var(--info-bg); color: var(--info-text); }
+
+    .pos-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .pos-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .qty-badge {
+      min-width: 26px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-remove {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-remove:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .change-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .change-amount {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-top: 4px;
+    }
+
+    .shortage-text {
+      color: var(--danger);
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .inline-form {
+      display: inline;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">Supermarket POS</div>
+    <div class="nav-links">
+      {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('inventory') }}">Inventory</a>
+      {% endif %}
+      <a href="{{ url_for('pos') }}" class="active">POS Screen</a>
+      <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Point of Sale (POS)</h1>
+      <p>Adjust cart item quantities, apply promo codes, and calculate customer change.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="pos-grid">
+      <div>
+        <section class="card">
+          <h2>Active Cart</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Line Total</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if cart %}
+                {% for item in cart %}
+                  <tr>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ "%.2f"|format(item.price|float) }}</td>
+                    <td>
+                      <div class="qty-controls">
+                        <form
+                          method="POST"
+                          action="{{ url_for('update_cart_quantity', product_id=item.id) }}"
+                          class="inline-form"
+                        >
+                          <input type="hidden" name="step" value="dec" />
+                          <button type="submit" class="qty-btn" title="Decrease quantity">-</button>
+                        </form>
+
+                        <span class="qty-badge">{{ item.qty }}</span>
+
+                        <form
+                          method="POST"
+                          action="{{ url_for('update_cart_quantity', product_id=item.id) }}"
+                          class="inline-form"
+                        >
+                          <input type="hidden" name="step" value="inc" />
+                          <button type="submit" class="qty-btn" title="Increase quantity">+</button>
+                        </form>
+                      </div>
+                    </td>
+                    <td>{{ "%.2f"|format((item.price|float) * (item.qty|int)) }}</td>
+                    <td>
+                      <form
+                        method="POST"
+                        action="{{ url_for('remove_from_cart', product_id=item.id) }}"
+                        class="inline-form"
+                      >
+                        <button type="submit" class="btn btn-remove">Remove</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="5" class="empty-msg">Your cart is currently empty.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>Available Products</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Add</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for product in products %}
+                <tr>
+                  <td>{{ product.name }}</td>
+                  <td>{{ "%.2f"|format(product.price|float) }}</td>
+                  <td>{{ product.stock }}</td>
+                  <td>
+                    <form method="POST" action="{{ url_for('add_to_cart') }}" class="inline-form">
+                      <input type="hidden" name="product_id" value="{{ product.id }}" />
+                      <input type="hidden" name="qty" value="1" />
+                      <button type="submit" class="btn btn-primary">+ Add</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <h2>Order Summary & Promo</h2>
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <strong>{{ "%.2f"|format(subtotal|float) }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Discount {% if applied_code %}({{ applied_code }}){% endif %}:</span>
+            <strong>-{{ "%.2f"|format(discount|float) }}</strong>
+          </div>
+          <div class="summary-total">
+            <span>Total Due:</span>
+            <span>{{ "%.2f"|format(total|float) }}</span>
+          </div>
+
+          <form method="POST" action="{{ url_for('pos') }}" class="input-row">
+            <input type="hidden" name="action" value="apply_promo" />
+            <input
+              type="text"
+              name="promo_code"
+              value="{{ applied_code or '' }}"
+              placeholder="Promo code (e.g., SAVE10)"
+            />
+            <button type="submit" class="btn btn-primary">Apply</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Customer Change Calculator</h2>
+          <form method="POST" action="{{ url_for('pos') }}">
+            <input type="hidden" name="action" value="calculate_change" />
+            <label for="cash_received">Cash Received from Customer</label>
+            <div class="input-row">
+              <input
+                id="cash_received"
+                type="number"
+                step="0.01"
+                min="0"
+                name="cash_received"
+                value="{{ cash_received }}"
+                placeholder="Enter paid amount"
+              />
+              <button type="submit" class="btn btn-success">Calculate</button>
+            </div>
+          </form>
+
+          {% if change_info and change_info.valid_input %}
+            <div class="change-box">
+              <div>Cash Received: <strong>{{ "%.2f"|format(change_info.cash_received) }}</strong></div>
+              {% if change_info.sufficient %}
+                <div class="change-amount">
+                  Change Due: {{ "%.2f"|format(change_info.change) }}
+                </div>
+              {% else %}
+                <div class="shortage-text">
+                  Insufficient cash! Remaining due: {{ "%.2f"|format(change_info.shortage) }}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
